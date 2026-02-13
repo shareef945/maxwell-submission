@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  password   String
+  name       String
+  role       Role     @default(OPERATIONS)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  // Relations
+  assignmentsMade  Assignment[] @relation("Assigner")
+  assignmentsEnded Assignment[] @relation("Unassigner")
+  auditLogs        AuditLog[]
+
+  @@map("users")
+}
+
+model Driver {
+  id            String        @id @default(cuid())
+  fullName      String        @map("full_name")
+  phoneNumber   String        @unique @map("phone_number")
+  licenseNumber String        @unique @map("license_number")
+  status        DriverStatus  @default(ACTIVE)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  deletedAt     DateTime?     @map("deleted_at")
+  
+  // RELATIONS FOR ONE-TO-MANY
+  assignments   Assignment[]  // A driver can have MANY assignments over time
+  auditLogs     AuditLog[]
+
+  @@map("drivers")
+}
+
+model Vehicle {
+  id                 String        @id @default(cuid())
+  registrationNumber String        @unique @map("registration_number")
+  make               String?
+  model              String?
+  year               Int?
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+  
+  // RELATIONS FOR ONE-TO-MANY
+  assignments        Assignment[]  // A vehicle can have MANY assignments over time
+  auditLogs          AuditLog[]
+
+  @@map("vehicles")
+}
+
+model Assignment {
+  id           String   @id @default(cuid())
+  driverId     String   @map("driver_id")
+  vehicleId    String   @map("vehicle_id")
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+  assignedBy   String   @map("assigned_by")
+  status       AssignmentStatus @default(ACTIVE)
+  unassignedAt DateTime? @map("unassigned_at")
+  unassignedBy String? @map("unassigned_by")
+  
+  // Relations
+  driver     Driver   @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  assigner   User     @relation("Assigner", fields: [assignedBy], references: [id])
+  unassigner User?    @relation("Unassigner", fields: [unassignedBy], references: [id])
+
+  // INDEXES
+  @@index([driverId])
+  @@index([vehicleId])
+  @@index([status])
+  @@index([assignedAt])
+  
+  @@map("assignments")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  oldValue  Json?    @map("old_value")
+  newValue  Json?    @map("new_value")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations with UNIQUE constraint names
+  user      User     @relation(fields: [userId], references: [id], map: "fk_audit_logs_user")
+  
+  // For Driver relation - conditional on entity = 'DRIVER'
+  driverId  String?  @map("driver_id")
+  driver    Driver?  @relation(fields: [driverId], references: [id], map: "fk_audit_logs_driver")
+  
+  // For Vehicle relation - conditional on entity = 'VEHICLE'
+  vehicleId String?  @map("vehicle_id")
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], map: "fk_audit_logs_vehicle")
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([driverId])
+  @@index([vehicleId])
+  @@map("audit_logs")
+}
+
+enum Role {
+  ADMIN
+  OPERATIONS
+}
+
+enum DriverStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  ENDED
+}
