@@ -19,3 +19,9 @@ services:
       - swift_network
     env_file:
       - .env
+networks:
+  swift_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
