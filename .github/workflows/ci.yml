@@ -16,33 +16,58 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ${{ secrets.TEST_POSTGRES_PASSWORD }}
           POSTGRES_DB: swift_transport_test
-        ports:
-          - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+        ports:
+          - 5432:5432
     
     steps:
     - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
       with:
         node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: |
+          backend/package-lock.json
+          frontend/package-lock.json
     
-    - name: Test Backend
+    - name: Install backend dependencies
       working-directory: ./backend
-      run: |
-        npm ci
-        npx prisma generate
-        npx prisma migrate deploy
-        npm test
+      run: npm ci
+    
+    - name: Generate Prisma client
+      working-directory: ./backend
+      run: npx prisma generate
+      env:
+        DATABASE_URL: postgresql://postgres:${{ secrets.TEST_POSTGRES_PASSWORD }}@localhost:5432/swift_transport_test?schema=public
+    
+    - name: Run database migrations
+      working-directory: ./backend
+      run: npx prisma migrate deploy
+      env:
+        DATABASE_URL: postgresql://postgres:${{ secrets.TEST_POSTGRES_PASSWORD }}@localhost:5432/swift_transport_test?schema=public
+    
+    - name: Run backend tests
+      working-directory: ./backend
+      run: npm test
       env:
         DATABASE_URL: postgresql://postgres:${{ secrets.TEST_POSTGRES_PASSWORD }}@localhost:5432/swift_transport_test?schema=public
         JWT_SECRET: ${{ secrets.TEST_JWT_SECRET }}
+        NODE_ENV: test
     
-    - name: Test Frontend
+    - name: Install frontend dependencies
       working-directory: ./frontend
-      run: |
-        npm ci
-        npm run build
+      run: npm ci
+    
+    - name: Build frontend
+      working-directory: ./frontend
+      run: npm run build
+      env:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+        NEXT_PUBLIC_APP_NAME: Swift Transport
+        NEXT_PUBLIC_DEFAULT_PAGE_SIZE: 10
