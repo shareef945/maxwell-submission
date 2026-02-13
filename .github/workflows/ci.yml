@@ -1,0 +1,48 @@
+name: CI - Swift Transport
+
+on:
+  push:
+    branches: [ main, develop, feature/** ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: swift_transport_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    steps:
+    - uses: actions/checkout@v3
+    - uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+    
+    - name: Test Backend
+      working-directory: ./backend
+      run: |
+        npm ci
+        npx prisma generate
+        npx prisma migrate deploy
+        npm test
+      env:
+        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/swift_transport_test?schema=public
+        JWT_SECRET: test-secret
+    
+    - name: Test Frontend
+      working-directory: ./frontend
+      run: |
+        npm ci
+        npm run build
