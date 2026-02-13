@@ -1,6 +1,21 @@
-// Set test environment variables
-process.env.JWT_SECRET = 'jdfnjdnfkjdnkjfbdju343243ijhoidshfej432hr3$434-secret'
-process.env.JWT_ACCESS_EXPIRATION = '15m'
-process.env.JWT_REFRESH_EXPIRATION = '7d'
-process.env.BCRYPT_ROUNDS = '10'
+import dotenv from 'dotenv'
+import path from 'path'
+
+// Load test environment variables
+dotenv.config({ path: path.join(__dirname, '../.env') })
+
+// Verify required variables are set
+const requiredEnvVars = [
+  'JWT_SECRET',
+  'JWT_ACCESS_EXPIRATION',
+  'JWT_REFRESH_EXPIRATION',
+  'BCRYPT_ROUNDS'
+]
+
+requiredEnvVars.forEach(varName => {
+  if (!process.env[varName]) {
+    throw new Error(`Missing required environment variable: ${varName}`)
+  }
+})
+
 process.env.NODE_ENV = 'test'
