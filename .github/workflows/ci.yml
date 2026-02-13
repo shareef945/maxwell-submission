@@ -34,7 +34,7 @@ jobs:
     
     - name: Install backend dependencies
       working-directory: ./backend
-      run: npm ci
+      run: npm install
     
     - name: Check if prisma/schema.prisma exists
       id: check_prisma
