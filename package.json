@@ -1,8 +1,0 @@
-{
-  "private": true,
-  "name": "swift-transport",
-  "version": "0.1.0",
-  "scripts": {
-    "build": "echo 'Run build from frontend/' && exit 1"
-  }
-}
