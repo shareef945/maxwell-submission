@@ -25,7 +25,6 @@ describe('DriverService', () => {
     }
 
     it('should create a driver successfully', async () => {
-      // ✅ Use 'any' to bypass type conflicts
       const mockDriver = {
         id: '123',
         fullName: validDriverData.fullName,
@@ -36,7 +35,7 @@ describe('DriverService', () => {
         updatedAt: new Date(),
         deletedAt: null,
         assignments: []
-      } as any  // ✅ Cast to any
+      } as any
 
       mockedDriverRepository.findByPhoneNumber.mockResolvedValue(null)
       mockedDriverRepository.findByLicenseNumber.mockResolvedValue(null)
