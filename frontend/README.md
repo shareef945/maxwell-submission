@@ -1,40 +1,148 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Swift Transport — Frontend
+
+Driver management web application built with **Next.js**, **TypeScript**, and **Tailwind CSS**.
+
+This application consumes the Swift Transport Backend API and provides a role-based interface for managing drivers, vehicles, assignments, and audit logs.
+
+---
+
+## Tech Stack
+
+* Next.js 15 (Pages Router)
+* React 18
+* TypeScript
+* Tailwind CSS
+* React Hook Form + Zod
+* Axios
+* React Hot Toast
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+* Node.js 20+
+* npm or yarn
+* Swift Transport Backend API running
+
+---
+
+### Installation
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The application will be available at:
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+---
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_APP_NAME=Swift Transport
+NEXT_PUBLIC_DEFAULT_PAGE_SIZE=10
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Available Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+```bash
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run start    # Start production server
+npm run lint     # Run ESLint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+├── components/
+│   ├── common/
+│   ├── drivers/
+│   ├── vehicles/
+│   └── assignments/
+├── pages/
+│   ├── index.tsx
+│   ├── dashboard.tsx
+│   ├── drivers.tsx
+│   ├── vehicles.tsx
+│   ├── assignments.tsx
+│   └── admin/
+│       └── audit-logs.tsx
+├── hooks/
+├── services/
+├── context/
+├── types/
+└── styles/
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+---
+
+## Features
+
+### Authentication
+
+* Login with validation
+* JWT-based authentication
+* Role-based access control
+
+### Driver Management
+
+* View, create, update drivers
+* Status indicators
+* Assignment history
+* Admin-only deactivation
+
+### Vehicle Management
+
+* Create, update, delete vehicles
+* Availability tracking
+* Admin-restricted deletion
+
+### Assignment System
+
+* Assign and unassign vehicles
+* View active assignments
+* Shared state updates
+
+### Audit Logs
+
+* Admin-only access
+* Filter by entity, action, and date
+
+### Dashboard
+
+* Summary metrics
+* Recent assignments
+* Quick actions
+
+---
+
+## Production Build
+
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## Docker
+
+```bash
+docker build -t swift-transport-frontend .
+docker run -p 3000:3000 swift-transport-frontend
+```
