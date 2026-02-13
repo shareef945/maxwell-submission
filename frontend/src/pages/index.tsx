@@ -25,8 +25,8 @@ export default function Login() {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'admin@swift.com',
-      password: 'Admin@123',
+      email: '',
+      password: '',
     },
   })
 
@@ -106,14 +106,6 @@ export default function Login() {
               >
                 {isLoading ? 'Signing in...' : 'Sign in'}
               </button>
-            </div>
-
-            <div className="text-sm text-center space-y-2">
-              <p className="text-gray-600">Demo Credentials:</p>
-              <div className="bg-gray-50 p-3 rounded-md">
-                <p className="text-xs text-gray-500">Admin: admin@swift.com / Admin@123</p>
-                <p className="text-xs text-gray-500">Operations: ops@swift.com / Ops@123</p>
-              </div>
             </div>
           </form>
         </div>

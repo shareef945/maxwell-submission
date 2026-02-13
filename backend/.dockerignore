@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+logs
+*log
+dist
+coverage
+.env
+.env.local
+.env.production
+.git
+.github
+.vscode
+.idea
+.DS_Store

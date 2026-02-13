@@ -67,6 +67,9 @@ jobs:
       env:
         DATABASE_URL: postgresql://postgres:${{ secrets.TEST_POSTGRES_PASSWORD }}@localhost:5432/swift_transport_test?schema=public
         JWT_SECRET: ${{ secrets.TEST_JWT_SECRET }}
+        JWT_ACCESS_EXPIRATION: ${{ secrets.TEST_JWT_ACCESS_EXPIRATION }}
+        JWT_REFRESH_EXPIRATION: ${{ secrets.TEST_JWT_REFRESH_EXPIRATION }}
+        BCRYPT_ROUNDS: ${{ secrets.TEST_BCRYPT_ROUNDS }}
         NODE_ENV: test
     
     - name: Install frontend dependencies
