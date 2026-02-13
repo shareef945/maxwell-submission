@@ -4,7 +4,7 @@ services:
     container_name: swift_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres} # ggignore
       POSTGRES_DB: ${POSTGRES_DB:-swift_transport}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
