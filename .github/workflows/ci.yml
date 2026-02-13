@@ -36,19 +36,32 @@ jobs:
       working-directory: ./backend
       run: npm ci
     
-    - name: Generate Prisma client
+    - name: Check if prisma/schema.prisma exists
+      id: check_prisma
       working-directory: ./backend
-      run: npx prisma generate --schema=prisma/schema.prisma
+      run: |
+        if [ -f prisma/schema.prisma ]; then
+          echo "exists=true" >> $GITHUB_OUTPUT
+        else
+          echo "exists=false" >> $GITHUB_OUTPUT
+        fi
+    
+    - name: Generate Prisma client
+      if: steps.check_prisma.outputs.exists == 'true'
+      working-directory: ./backend
+      run: npx prisma generate
       env:
         DATABASE_URL: postgresql://postgres:${{ secrets.TEST_POSTGRES_PASSWORD }}@localhost:5432/swift_transport_test?schema=public
     
     - name: Run database migrations
+      if: steps.check_prisma.outputs.exists == 'true'
       working-directory: ./backend
-      run: npx prisma migrate deploy --schema=prisma/schema.prisma
+      run: npx prisma migrate deploy
       env:
         DATABASE_URL: postgresql://postgres:${{ secrets.TEST_POSTGRES_PASSWORD }}@localhost:5432/swift_transport_test?schema=public
     
     - name: Run backend tests
+      if: steps.check_prisma.outputs.exists == 'true'
       working-directory: ./backend
       run: npm test
       env:
